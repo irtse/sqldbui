@@ -311,7 +311,7 @@ class FilterSearchState extends State<FilterSearchWidget> {
     });
   }
   Future<Widget> futureBuild(BuildContext context) async {
-    if ((widget.type.contains("onetomany") || widget.type.contains("manytomany")) && widget.schema[widget.columnName] != null) {
+    if (widget.type.contains("onetomany") && widget.schema[widget.columnName] != null) {
       MultiSelectController<String> ctrls = MultiSelectController<String>();
       List<DropdownItem<String>> items = [];
       final entries = widget.schema[widget.columnName]!.schema.entries.where((e) => !e.value.hidden).toList();
@@ -448,7 +448,7 @@ class FilterSearchState extends State<FilterSearchWidget> {
         child: Text((await getOnFlow(TranslateConstants.delete)).toUpperCase(),  style: TextStyle(color: Colors.grey, fontSize: 11)))));
     }
     bool isText = widget.type.contains("text") || widget.type.contains("varchar") || widget.type.contains("link") || widget.type.contains("enum") || widget.type.contains("upload");
-    String url = widget.schema[widget.columnName] == null ? "" : "${widget.schema[widget.columnName]?.actionPath}&shallow=enable";
+    String url = (widget.schema[widget.columnName]?.actionPath ?? "") == "" ? "" : "${widget.schema[widget.columnName]!.actionPath}&shallow=enable";
     String valuesP = widget.schema[widget.columnName] == null ? "" : widget.schema[widget.columnName]!.valuesPath;
     Widget w = await Convertor.filterFieldByType(
       context, ( widget.comp?.widget ?? widget) as ConvertorWidget, widget.type, "", TranslateConstants.valueFilterPlaceholder.toLowerCase(), 

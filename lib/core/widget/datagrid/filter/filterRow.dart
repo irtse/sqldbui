@@ -165,7 +165,7 @@ class FilterSubRowWidgetState extends State<FilterSubRowWidget> {
     if (order.isEmpty) {
       order = realOrderMap(widget.schema.keys.toList(), widget.schema, false).keys.where( (e) => !(widget.schema[e]?.hidden ?? false) ).toList();
     }
-    if (widget.schema[widget.columnName] != null && (widget.schema[widget.columnName]!.type.contains("onetomany") || widget.schema[widget.columnName]!.type.contains("manytomany"))) {
+    if (widget.schema[widget.columnName] != null && widget.schema[widget.columnName]!.type.contains("onetomany")) {
       String? column;
       if (widget.widget.widget.beforeColumn.length > widget.depth + 1) {
         column = widget.widget.widget.beforeColumn[ widget.depth + 1];
