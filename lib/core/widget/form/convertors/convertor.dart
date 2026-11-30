@@ -69,6 +69,14 @@ class Convertor {
     List<model.Rule> rules,
   ) async {
     if (widget.value == "no info...") { widget.value = null; }
+    if (type.contains("manytomany") && subUrl == "") {
+      subUrl = url; // no values path: fall back on the field's action path
+    }
+    if (type.contains("manytomany") && subUrl == "") {
+      // no list to choose from: degrade to a text input (the API filters many-to-many by name or id)
+      debugPrint("filterFieldByType: no values_path/action_path for many-to-many field <$name>, using a text input");
+      type = "varchar";
+    }
     GlobalKey<FormFieldState> formKey = GlobalKey<FormFieldState>();
     var dec = InputDecoration( 
                 errorStyle: const TextStyle(fontSize: 0), 
