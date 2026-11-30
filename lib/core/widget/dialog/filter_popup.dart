@@ -311,7 +311,7 @@ class FilterSearchState extends State<FilterSearchWidget> {
     });
   }
   Future<Widget> futureBuild(BuildContext context) async {
-    if (widget.type.contains("onetomany") && widget.schema[widget.columnName] != null) {
+    if ((widget.type.contains("onetomany") || widget.type.contains("manytomany")) && widget.schema[widget.columnName] != null) {
       MultiSelectController<String> ctrls = MultiSelectController<String>();
       List<DropdownItem<String>> items = [];
       final entries = widget.schema[widget.columnName]!.schema.entries.where((e) => !e.value.hidden).toList();
@@ -462,7 +462,7 @@ class FilterSearchState extends State<FilterSearchWidget> {
       widget.type.contains("link")  ? ["like", "not like"] : ["like", "not like", "=", "!="]);
     indications = widget.type.contains("text") || widget.type.contains("varchar") || widget.type.contains("upload") ||  widget.type.contains("link") || widget.type.contains("enum") || widget.type.contains("many") ? indications : [...indications, "<", ">", "<=", ">="];
     var toggles = isMath ? [">", "<", '<=', ">=" ] : indications;
-    if (widget.comparator == "") { widget.comparator = widget.type.contains("enum") || widget.type == "link" ? "=" : "like"; }
+    if (!toggles.contains(widget.comparator)) { widget.comparator = toggles.first; }
     var index = 0; 
     try {
       index = togglesMode.indexWhere((element) => element.toLowerCase().contains(isMath ? "math" : isNull ? "null" : TranslateConstants.value.toLowerCase()));
@@ -516,10 +516,29 @@ class FilterSearchState extends State<FilterSearchWidget> {
                   labelText: "${(await getOnFlow(TranslateConstants.value.toLowerCase())).toLowerCase()} ${widget.comparator.toUpperCase()}",
                 )) :  w ))) 
       ])), 
-      isNull ? Container() : Container( margin: const EdgeInsets.only(bottom: 20),  child: ToggleSwitch(
+      isNull ? Container() : toggles.length > 4 ? Container( margin: const EdgeInsets.only(bottom: 20), width: 215,
+        child: DropdownButtonFormField<String>(
+          items: toggles.map((t) => DropdownMenuItem<String>(value: t, child: Text(t, overflow: TextOverflow.ellipsis))).toList(),
+          initialValue: widget.comparator,
+          isExpanded: true,
+          style: TextStyle(fontSize: 14, color: Theme.of(context).secondaryHeaderColor, overflow: TextOverflow.ellipsis),
+          onChanged: (value) { widget.comparator = value ?? toggles.first; },
+          dropdownColor: Theme.of(context).highlightColor,
+          decoration: InputDecoration(
+            isDense: true,
+            suffixIconColor: Theme.of(context).primaryColor,
+            errorStyle: const TextStyle(height: -2),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            filled: true, constraints: const BoxConstraints(minWidth: 0),
+            labelStyle: TextStyle(color: Theme.of(context).secondaryHeaderColor),
+            enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.grey, width: 1.0)),
+            fillColor: Colors.white,
+            border: const OutlineInputBorder(), contentPadding: const EdgeInsets.only(top: 17, left: 20.0, right: 20.0),
+            labelText: (await getOnFlow(TranslateConstants.colCompFilter)).toLowerCase(),
+          ))) : Container( margin: const EdgeInsets.only(bottom: 20),  child: ToggleSwitch(
         initialLabelIndex: toggles.indexWhere((element) => element.toLowerCase() == (widget.comparator.toLowerCase() == "not like" ? "!like" : widget.comparator)),
         fontSize: 11, dividerColor: Colors.white, inactiveFgColor: Colors.grey, minWidth: 220 / toggles.length,
-        customWidths: !isMath && !isNull ? [55, 55, 55, 55] : null,
+        customWidths: toggles.length == 4 ? [55, 55, 55, 55] : null,
         totalSwitches: toggles.length, labels: toggles, inactiveBgColor: Theme.of(context).splashColor,
         onToggle: (index) { widget.comparator = toggles[index ?? 0].toLowerCase() == "!like" ? "not like" : toggles[index ?? 0].toLowerCase(); },)),
       Divider(color: Theme.of(context).splashColor,),

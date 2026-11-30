@@ -165,7 +165,7 @@ class FilterSubRowWidgetState extends State<FilterSubRowWidget> {
     if (order.isEmpty) {
       order = realOrderMap(widget.schema.keys.toList(), widget.schema, false).keys.where( (e) => !(widget.schema[e]?.hidden ?? false) ).toList();
     }
-    if (widget.schema[widget.columnName] != null && widget.schema[widget.columnName]!.type.contains("onetomany")) {
+    if (widget.schema[widget.columnName] != null && (widget.schema[widget.columnName]!.type.contains("onetomany") || widget.schema[widget.columnName]!.type.contains("manytomany"))) {
       String? column;
       if (widget.widget.widget.beforeColumn.length > widget.depth + 1) {
         column = widget.widget.widget.beforeColumn[ widget.depth + 1];
@@ -213,14 +213,16 @@ class FilterSubRowWidgetState extends State<FilterSubRowWidget> {
         child: Text(indication, overflow: TextOverflow.ellipsis)
       ));
     }
-    if (!["=", "!="].contains(widget.comparator)) {
-      widget.comparator = widget.type.contains("enum") || widget.type == "link"  ? "=" : widget.comparator;
-    }
     if (widget.type.contains("upload")) {
       conn.add( DropdownMenuItem<String>(
         value: "in file", 
         child: Text(await getOnFlow("in document"), overflow: TextOverflow.ellipsis)
       ));
+    }
+    // the comparator must match one of the available items, otherwise the dropdown fails to render
+    if (!conn.any((e) => e.value == widget.comparator)) {
+      widget.comparator = conn.first.value!;
+      widget.widget.widget.comparator = widget.comparator;
     }
 
     return Row( children : [
