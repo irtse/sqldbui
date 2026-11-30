@@ -398,16 +398,7 @@ class FilterSelectorWidgetState extends State<FilterSelectorWidget> {
     ]);
   }
   Future<void> resetList() async {
-    // Use a paired begin/end counter (not a plain bool) so an overlapping
-    // resetList() call (auto-apply racing with a button click) can't have one
-    // call's `end` hide the loader while the other call is still in flight,
-    // and wrap the fetch in try/finally so `end` always fires even on error
-    // or if the grid happens to be unmounted mid-flight.
     beginExplicitGridReload();
-    // Target the rows only (globalSubGridKey), not the whole grid
-    // (globalGridKey) — GridWidgetState.build() unconditionally rebuilds
-    // `columns` from scratch, and a filter reload never changes which
-    // columns exist, only which rows are shown.
     globalSubGridKey.currentState?.setState(() {});
     try {
       var defaultPath = viewID != null ? "${APIConstants.genericEndpost}${subViewID != null ? viewID!.substring(1) : "dbview"}?rows=${subViewID != null ? "$subViewID" : viewID!.substring(1)}" : "";

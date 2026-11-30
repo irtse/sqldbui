@@ -1,19 +1,20 @@
-import 'package:flutter/foundation.dart';
-import 'package:sqldbui2/core/widget/utils/loading_overlay.dart';
-import 'package:sqldbui2/core/widget/dialog/confirm_box.dart';
-import 'package:sqldbui2/core/widget/utils/fork/multi_dropdown/src/multi_dropdown.dart';
-import 'package:sqldbui2/core/widget/utils/text_button.dart';
 import 'package:sqldbui2/main.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sqldbui2/model/filter.dart';
 import 'package:sqldbui2/page/translate.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 import 'package:sqldbui2/core/sections/view.dart';
 import 'package:sqldbui2/model/view.dart' as model;
 import 'package:sqldbui2/core/widget/datagrid/datagrid.dart';
+import 'package:sqldbui2/core/widget/utils/text_button.dart';
+import 'package:sqldbui2/core/widget/dialog/confirm_box.dart';
+import 'package:sqldbui2/core/widget/utils/loading_overlay.dart';
 import 'package:sqldbui2/core/widget/datagrid/widget/column.dart';
 import 'package:sqldbui2/core/widget/form/convertors/convertor.dart';
 import 'package:sqldbui2/core/widget/datagrid/filter/filterRow.dart';
+import 'package:sqldbui2/core/widget/utils/fork/multi_dropdown/src/multi_dropdown.dart';
+
 // ignore: must_be_immutable
 class FilterPopUpWidget extends StatefulWidget {
   model.View view;
@@ -457,7 +458,10 @@ class FilterSearchState extends State<FilterSearchWidget> {
     if (!isText) { 
       togglesMode.add("MATH"); 
     }
-    var toggles = isMath ? [">", "<", '<=', ">=" ] : (widget.type.contains("enum") || widget.type.contains("link") ? ['=', "!=" ] : ( widget.type.contains("upload") ? ["LIKE", "!LIKE"] : ["LIKE", "!LIKE", '=', "!=" ]));
+    var indications = widget.type.contains("enum") || widget.type.contains("link") || widget.type.contains("many") ? ["=", "!="] : (  
+      widget.type.contains("link")  ? ["like", "not like"] : ["like", "not like", "=", "!="]);
+    indications = widget.type.contains("text") || widget.type.contains("varchar") || widget.type.contains("upload") ||  widget.type.contains("link") || widget.type.contains("enum") || widget.type.contains("many") ? indications : [...indications, "<", ">", "<=", ">="];
+    var toggles = isMath ? [">", "<", '<=', ">=" ] : indications;
     if (widget.comparator == "") { widget.comparator = widget.type.contains("enum") || widget.type == "link" ? "=" : "like"; }
     var index = 0; 
     try {
@@ -494,7 +498,7 @@ class FilterSearchState extends State<FilterSearchWidget> {
                 ], isExpanded: true,
                 hint: Text("${(await getOnFlow(TranslateConstants.select)).toLowerCase()} ${await getOnFlow(widget.label.replaceAll("db", "").replaceAll("_", " "))}...".toLowerCase(), 
                   overflow: TextOverflow.ellipsis, softWrap: true ),
-                value: widget.value == "NULL" ? "NULL" : "NOT NULL",
+                initialValue: widget.value == "NULL" ? "NULL" : "NOT NULL",
                 validator: (values) { if (values == null) { return ""; } return null; },
                 style: TextStyle(fontSize: 14, color: Theme.of(context).secondaryHeaderColor, overflow: TextOverflow.ellipsis),
                 onChanged: (value) { widget.value = value; }, 
